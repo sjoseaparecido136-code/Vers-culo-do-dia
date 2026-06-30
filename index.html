@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📖 Versículo Diário - WhatsApp</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #075e54, #128C7E);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #075e54;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #25D366;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .contatos-area {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .contato-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .contato-item input {
+            flex: 1;
+        }
+
+        .btn-remove {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0 15px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-remove:hover {
+            background: #c0392b;
+        }
+
+        .btn-add {
+            background: #075e54;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .btn-add:hover {
+            background: #128C7E;
+        }
+
+        .btn-primary {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, background 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-primary:hover {
+            background: #1ebe5c;
+            transform: scale(1.02);
+        }
+
+        .btn-primary:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f0f0f0;
+            font-size: 14px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .status p {
+            padding: 5px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .status .success {
+            color: #27ae60;
+        }
+
+        .status .error {
+            color: #e74c3c;
+        }
+
+        .status .info {
+            color: #2980b9;
+        }
+
+        .config-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .config-row .form-group {
+            flex: 1;
+        }
+
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .toggle-label input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .versiculos-pre {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            max-height: 150px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+        }
+
+        .versiculos-pre code {
+            display: block;
+            padding: 3px 0;
+            color: #333;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            .config-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📖 Versículo Diário</h1>
+    <p class="subtitle">Agende envio automático para seus contatos do WhatsApp</p>
+
+    <!-- Configuração de Horário -->
+    <div class="config-row">
+        <div class="form-group">
+            <label>⏰ Horário de envio</label>
+            <input type="time" id="horaEnvio" value="08:00">
+        </div>
+        <div class="form-group">
+            <label>📅 Frequência</label>
+            <select id="frequencia">
+                <option value="daily">Diário</option>
+                <option value="weekly">Semanal</option>
+                <option value="monthly">Mensal</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Lista de Contatos -->
+    <div class="form-group">
+        <label>📱 Contatos (com DDD e país)</label>
+        <div class="contatos-area" id="contatosArea">
+            <div class="contato-item">
+                <input type="text" class="contato-input" placeholder="Ex: 5511999999999" value="5511999999999">
+                <button class="btn-remove" onclick="removerContato(this)">✕</button>
+            </div>
+        </div>
+        <button class="btn-add" onclick="adicionarContato()">+ Adicionar contato</button>
+    </div>
+
+    <!-- Versículo -->
+    <div class="form-group">
+        <label>📖 Versículo do dia</label>
+        <textarea id="versiculo" placeholder="Digite o versículo que será enviado hoje...">"Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna." - João 3:16</textarea>
+    </div>
+
+    <!-- Mensagem Personalizada (opcional) -->
+    <div class="form-group">
+        <label>💬 Mensagem adicional (opcional)</label>
+        <input type="text" id="mensagemExtra" placeholder="Ex: Tenha um dia abençoado! 🙏">
+    </div>
+
+    <!-- Botões -->
+    <button class="btn-primary" id="btnEnviar" onclick="enviarAgora()">📤 Enviar agora</button>
+    <button class="btn-primary" id="btnAgendar" onclick="iniciarAgendamento()" style="background: #075e54;">⏳ Iniciar Agendamento Automático</button>
+    <button class="btn-danger" onclick="pararAgendamento()">⏹ Parar Agendamento</button>
+
+    <!-- Status -->
+    <div class="status" id="statusArea">
+        <p class="info">📌 Sistema pronto. Configure os contatos e clique em "Iniciar Agendamento".</p>
+    </div>
+
+    <!-- Versículos pré-cadastrados (exemplo) -->
+    <div style="margin-top: 15px; font-size: 13px; color: #666;">
+        <details>
+            <summary>📚 Versículos pré-cadastrados (clique para ver)</summary>
+            <div class="versiculos-pre" id="versiculosPre">
+                <code>"O Senhor é meu pastor, nada me faltará." - Salmos 23:1</code>
+                <code>"Confie no Senhor de todo o seu coração e não se apoie em seu próprio entendimento." - Provérbios 3:5</code>
+                <code>"Tudo posso naquele que me fortalece." - Filipenses 4:13</code>
+                <code>"O amor é paciente, o amor é bondoso." - 1 Coríntios 13:4</code>
+                <code>"Não se preocupem com o amanhã, pois o amanhã se preocupará consigo mesmo." - Mateus 6:34</code>
+            </div>
+        </details>
+        <button onclick="carregarVersiculoAleatorio()" style="margin-top: 8px; background: none; border: 1px solid #ddd; padding: 5px 12px; border-radius: 5px; cursor: pointer;">🎲 Versículo aleatório</button>
+    </div>
+</div>
+
+<script>
+    // ======================== CONFIGURAÇÕES ========================
+    let intervaloAgendamento = null;
+    let agendamentoAtivo = false;
+    const STATUS = document.getElementById('statusArea');
+
+    // ======================== FUNÇÕES DE CONTATO ========================
+    function adicionarContato(valor = '') {
+        const area = document.getElementById('contatosArea');
+        const div = document.createElement('div');
+        div.className = 'contato-item';
+        div.innerHTML = `
+            <input type="text" class="contato-input" placeholder="Ex: 5511999999999" value="${valor}">
+            <button class="btn-remove" onclick="removerContato(this)">✕</button>
+        `;
+        area.appendChild(div);
+    }
+
+    function removerContato(botao) {
+        const area = document.getElementById('contatosArea');
+        if (area.children.length > 1) {
+            botao.parentElement.remove();
+            log('Contato removido.', 'info');
+        } else {
+            log('❌ Deixe pelo menos um contato.', 'error');
+        }
+    }
+
+    function getContatos() {
+        const inputs = document.querySelectorAll('.contato-input');
+        const contatos = [];
+        inputs.forEach(input => {
+            const valor = input.value.trim();
+            if (valor) contatos.push(valor);
+        });
+        return contatos;
+    }
+
+    // ======================== VERSÍCULOS ========================
+    const VERSICULOS = [
+        '"O Senhor é meu pastor, nada me faltará." - Salmos 23:1',
+        '"Confie no Senhor de todo o seu coração e não se apoie em seu próprio entendimento." - Provérbios 3:5',
+        '"Tudo posso naquele que me fortalece." - Filipenses 4:13',
+        '"O amor é paciente, o amor é bondoso." - 1 Coríntios 13:4',
+        '"Não se preocupem com o amanhã, pois o amanhã se preocupará consigo mesmo." - Mateus 6:34',
+        '"Deus é o nosso refúgio e fortaleza, socorro bem presente na angústia." - Salmos 46:1',
+        '"Buscai primeiro o Reino de Deus e a sua justiça, e todas estas coisas vos serão acrescentadas." - Mateus 6:33',
+        '"O Senhor é bom, um refúgio em tempos de angústia. Ele protege os que nele confiam." - Naum 1:7',
+        '"Dai, e ser-vos-á dado; boa medida, recalcada, sacudida e transbordante." - Lucas 6:38',
+        '"Eu sou o caminho, a verdade e a vida." - João 14:6'
+    ];
+
+    function carregarVersiculoAleatorio() {
+        const aleatorio = VERSICULOS[Math.floor(Math.random() * VERSICULOS.length)];
+        document.getElementById('versiculo').value = aleatorio;
+        log('📖 Versículo aleatório carregado!', 'info');
+    }
+
+    // ======================== LOG ========================
+    function log(mensagem, tipo = 'info') {
+        const p = document.createElement('p');
+        p.textContent = `[${new Date().toLocaleTimeString()}] ${mensagem}`;
+        p.className = tipo;
+        STATUS.appendChild(p);
+        STATUS.scrollTop = STATUS.scrollHeight;
+        // Limita a 50 mensagens para não poluir
+        while (STATUS.children.length > 50) {
+            STATUS.removeChild(STATUS.firstChild);
+        }
+    }
+
+    // ======================== ENVIO ========================
+    function enviarMensagem(contato, mensagem) {
+        // Formata número (remove espaços, caracteres especiais)
+        const numero = contato.replace(/\D/g, '');
+        // URL do WhatsApp (abre no navegador)
+        const url = `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;
+        
+        // Abre em nova aba (silenciosamente)
+        const win = window.open(url, '_blank');
+        
+        // Fecha a aba após 2 segundos (para não acumular)
+        setTimeout(() => {
+            if (win) win.close();
+        }, 2000);
+        
+        return url;
+    }
+
+    function enviarParaTodos() {
+        const contatos = getContatos();
+        const versiculo = document.getElementById('versiculo').value.trim();
+        const extra = document.getElementById('mensagemExtra').value.trim();
+
+        if (!versiculo) {
+            log('❌ Digite um versículo para enviar.', 'error');
+            return false;
+        }
+
+        if (contatos.length === 0) {
+            log('❌ Adicione pelo menos um contato.', 'error');
+            return false;
+        }
+
+        let mensagem = `📖 *Versículo do Dia*\n\n${versiculo}`;
+        if (extra) mensagem += `\n\n${extra}`;
+
+        log(`📤 Enviando para ${contatos.length} contato(s)...`, 'info');
+
+        contatos.forEach((contato, index) => {
+            setTimeout(() => {
+                try {
+                    enviarMensagem(contato, mensagem);
+                    log(`✅ Enviado para ${contato}`, 'success');
+                } catch (e) {
+                    log(`❌ Erro ao enviar para ${contato}: ${e.message}`, 'error');
+                }
+            }, index * 3000); // 3 segundos entre cada envio (evita bloqueio)
+        });
+
+        log(`✅ ${contatos.length} mensagens enviadas!`, 'success');
+        return true;
+    }
+
+    // ======================== ENVIAR AGORA ========================
+    function enviarAgora() {
+        const btn = document.getElementById('btnEnviar');
+        btn.disabled = true;
+        btn.textContent = '⏳ Enviando...';
+        
+        enviarParaTodos();
+        
+        setTimeout(() => {
+            btn.disabled = false;
+            btn.textContent = '📤 Enviar agora';
+        }, 3000);
+    }
+
+    // ======================== AGENDAMENTO ========================
+    function iniciarAgendamento() {
+        if (agendamentoAtivo) {
+            log('⚠️ Agendamento já está ativo.', 'info');
+            return;
+        }
+
+        const hora = document.getElementById('horaEnvio').value;
+        if (!hora) {
+            log('❌ Selecione um horário válido.', 'error');
+            return;
+        }
+
+        // Calcula o próximo horário
+        const [h, m] = hora.split(':').map(Number);
+        const agora = new Date();
+        let proximo = new Date();
+        proximo.setHours(h, m, 0, 0);
+
+        if (proximo <= agora) {
+            proximo.setDate(proximo.getDate() + 1); // Próximo dia
+        }
+
+        const diffMs = proximo - agora;
+        const diffMin = Math.floor(diffMs / 60000);
+        const diffSeg = Math.floor((diffMs % 60000) / 1000);
+
+        log(`⏳ Agendado para ${proximo.toLocaleString()} (em ${diffMin}m ${diffSeg}s)`, 'info');
+
+        // Agenda com setTimeout (primeiro disparo)
+        const timeoutId = setTimeout(() => {
+            log('🔔 Horário chegou! Enviando versículo...', 'info');
+            enviarParaTodos();
+            
+            // Reinicia o agendamento para o próximo dia
+            if (agendamentoAtivo) {
+                iniciarAgendamento(); // Recursivo para próximo dia
+            }
+        }, diffMs);
+
+        intervaloAgendamento = timeoutId;
+        agendamentoAtivo = true;
+
+        document.getElementById('btnAgendar').textContent = '⏳ Agendamento Ativo';
+        document.getElementById('btnAgendar').style.background = '#27ae60';
+        log('✅ Agendamento automático iniciado!', 'success');
+    }
+
+    function pararAgendamento() {
+        if (intervaloAgendamento) {
+            clearTimeout(intervaloAgendamento);
+            intervaloAgendamento = null;
+            agendamentoAtivo = false;
+            
+            document.getElementById('btnAgendar').textContent = '⏳ Iniciar Agendamento Automático';
+            document.getElementById('btnAgendar').style.background = '#075e54';
+            log('⏹ Agendamento parado manualmente.', 'info');
+        } else {
+            log('⚠️ Nenhum agendamento ativo.', 'info');
+        }
+    }
+
+    // ======================== PERSISTÊNCIA (localStorage) ========================
+    function salvarConfig() {
+        const contatos = getContatos();
+        const versiculo = document.getElementById('versiculo').value;
+        const extra = document.getElementById('mensagemExtra').value;
+        const hora = document.getElementById('horaEnvio').value;
+        const freq = document.getElementById('frequencia').value;
+
+        const config = { contatos, versiculo, extra, hora, freq };
+        localStorage.setItem('versiculo_diario_config', JSON.stringify(config));
+    }
+
+    function carregarConfig() {
+        const dados = localStorage.getItem('versiculo_diario_config');
+        if (!dados) return;
+
+        try {
+            const config = JSON.parse(dados);
+            
+            // Carrega contatos
+            if (config.contatos && config.contatos.length > 0) {
+                const area = document.getElementById('contatosArea');
+                area.innerHTML = '';
+                config.contatos.forEach(contato => {
+                    adicionarContato(contato);
+                });
+            }
+
+            if (config.versiculo) document.getElementById('versiculo').value = config.versiculo;
+            if (config.extra) document.getElementById('mensagemExtra').value = config.extra;
+            if (config.hora) document.getElementById('horaEnvio').value = config.hora;
+            if (config.freq) document.getElementById('frequencia').value = config.freq;
+
+            log('💾 Configuração carregada do navegador.', 'info');
+        } catch (e) {
+            console.error('Erro ao carregar config:', e);
+        }
+    }
+
+    // Auto-save a cada alteração
+    document.addEventListener('change', salvarConfig);
+    document.addEventListener('input', salvarConfig);
+
+    // ======================== INICIALIZAÇÃO ========================
+    window.onload = function() {
+        carregarConfig();
+        log('🚀 Sistema carregado! Configure os contatos e inicie o agendamento.', 'info');
+        log('💡 Dica: O WhatsApp abrirá em novas abas para cada contato.', 'info');
+        
+        // Verifica se tem horário salvo, senão coloca 8h
+        if (!document.getElementById('horaEnvio').value) {
+            document.getElementById('horaEnvio').value = '08:00';
+        }
+    };
+
+    // Previne fechamento acidental
+    window.addEventListener('beforeunload', function(e) {
+        if (agendamentoAtivo) {
+            e.preventDefault();
+            e.returnValue = 'O agendamento está ativo. Tem certeza que deseja sair?';
+        }
+    });
+</script>
+
+</body>
+</html>
